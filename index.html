@@ -48,7 +48,7 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 <style>
 .load{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;justify-items:center;touch-action:pan-y}
 .load>button{border:0;background:none;color:var(--amb);font-size:34px;font-weight:400;height:88px;padding:0}
-#can svg{display:block;width:150px;height:auto;margin-left:-12px}
+#can svg{display:block;width:30px;height:auto;margin-left:-3px}
 .tray{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:#3a3836;padding:6px;margin:10px 0 12px;border-radius:4px}
 .tray button{display:block;border:2px solid transparent;background:#555250;border-radius:5px;padding:4px 3px}
 .tray button[aria-pressed=true]{border-color:var(--amb)}
@@ -65,6 +65,9 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 #vid.wide{width:40px;height:30px}#vid.self{transform:scaleX(-1)}
 body.live .stage,body.live #acts,body.live .tray canvas,body.live .rh,body.live #roll,body.live .foot,body.live .menu{display:none}
 body.live.set .menu{display:block}
+body.live:not(.set) #camrows{display:none}
+body.live #eyewrap{margin-top:max(8px,min(calc(50svh - 100px),calc(100svh - 470px)))}
+body.live .load>button{height:56px}
 
 .seg{display:flex}.seg button{border-radius:0;margin-left:-1px;min-height:44px;font-size:15px}.seg button[aria-pressed=true]{background:var(--amb);color:#171003}
 body.live .wrap{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
@@ -100,7 +103,7 @@ body:not(.live) #r_exp{display:none}
 <label class="btn">เลือกรูป<input id="lib" type="file" accept="image/*"></label>
 <button id="keep">เก็บเข้าม้วน</button><button id="save">บันทึกรูป</button>
 </div>
-<div id="camrows"><div class="row" id="r_exp"><span id="l_exp">ชัตเตอร์</span><div class="seg" id="sg_exp" role="group" aria-labelledby="l_exp"><button data-b="0">ปกติ</button><button data-b="1">1 วิ</button><button data-b="2">2 วิ</button><button data-b="3">B</button></div></div><div class="row"><span id="l_mist">ความฟุ้ง</span><div class="seg" id="sg_mist" role="group" aria-labelledby="l_mist"><button data-b="0">ปิด</button><button data-b="1">A นวล</button><button data-b="2">B ฝัน</button></div></div><div class="row"><span id="l_leak">แสงรั่ว</span><div class="seg" id="sg_leak" role="group" aria-labelledby="l_leak"><button data-b="0">ปิด</button><button data-b="1">บางภาพ</button><button data-b="2">ทุกภาพ</button></div></div></div>
+<div id="camrows"><div class="row" id="r_lens"><span id="l_lens">เลนส์</span><div class="seg" id="sg_lens" role="group" aria-labelledby="l_lens"><button data-b="0">ปกติ</button><button data-b="1">พลาสติก</button></div></div><div class="row" id="r_exp"><span id="l_exp">ชัตเตอร์</span><div class="seg" id="sg_exp" role="group" aria-labelledby="l_exp"><button data-b="0">ปกติ</button><button data-b="1">1 วิ</button><button data-b="2">2 วิ</button><button data-b="3">B</button></div></div><div class="row"><span id="l_mist">ความฟุ้ง</span><div class="seg" id="sg_mist" role="group" aria-labelledby="l_mist"><button data-b="0">ปิด</button><button data-b="1">A นวล</button><button data-b="2">B ฝัน</button></div></div><div class="row"><span id="l_leak">แสงรั่ว</span><div class="seg" id="sg_leak" role="group" aria-labelledby="l_leak"><button data-b="0">ปิด</button><button data-b="1">บางภาพ</button><button data-b="2">ทุกภาพ</button></div></div></div>
 <div class="menu" id="menu"></div>
 <div id="livebar"><div id="lb"><button id="saveroll">บันทึกม้วน</button><button id="flip">พลิกกล้อง</button><button id="setbtn" aria-expanded="false" aria-controls="menu">ตั้งค่า</button></div><button id="shut" aria-label="กดชัตเตอร์"></button></div>
 </div></div>
@@ -160,7 +163,7 @@ function fresh(f,r,g,b,ev){
  return a.map((v,i)=>curve(f.c[i],v));
 }
 const N=25;
-function makeLut(f,ev,st,age){const L=new Float32Array(N**3*3);let k=0;for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){const i=[r/(N-1),g/(N-1),b/(N-1)],o=tone(f,...i,ev,age);for(let j=0;j<3;j++)L[k++]=255*(i[j]+(o[j]-i[j])*st)}return L}
+function makeLut(f,ev,st,age){const L=new Float32Array(N**3*3);let k=0;for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){const i=[r/(N-1),g/(N-1),b/(N-1)],o=tone(f,...i,ev,age),y0=f.bw?i[0]*f.bw[0]+i[1]*f.bw[1]+i[2]*f.bw[2]:0;for(let j=0;j<3;j++){const b=f.bw?y0:i[j];let v=(st>1?b:i[j])+(o[j]-(st>1?b:i[j]))*st;if(st>1)v=v>.85?.85+.15*(1-Math.exp(-(v-.85)/.15)):v<.06?.06*Math.exp((v-.06)/.06):v;L[k++]=255*v}}return L}
 // smoothed noise tile
 const T=512,noise=(()=>{let s=77;const R=()=>(s=s*16807%2147483647)/2147483647,a=new Float32Array(T*T),b=new Float32Array(T*T);for(let i=0;i<a.length;i++)a[i]=R()+R()+R()+R()-2;for(let y=0;y<T;y++)for(let x=0;x<T;x++){const q=(u,v)=>a[(y+v&511)*T+(x+u&511)];b[y*T+x]=q(0,0)*.9+(q(1,0)+q(-1,0)+q(0,1)+q(0,-1))*.4}return b})();
 function blur(a,w,h,r){for(let n=0;n<2;n++)for(const[W,H,sx,sy]of[[w,h,1,w],[h,w,w,1]]){const o=new Float32Array(W);for(let y=0;y<H;y++){let sum=0;const B=y*sy;for(let x=-r;x<=r;x++)sum+=a[B+Math.min(W-1,Math.max(0,x))*sx];for(let x=0;x<W;x++){o[x]=sum/(2*r+1);sum+=a[B+Math.min(W-1,x+r+1)*sx]-a[B+Math.max(0,x-r)*sx]}for(let x=0;x<W;x++)a[B+x*sx]=o[x]}}}
@@ -169,17 +172,26 @@ function halo(img,w,h,amt,bw){const s=240/Math.max(w,h),cw=Math.max(8,w*s|0),ch=
  const wide=m.slice();blur(m,cw,ch,4);blur(wide,cw,ch,28);
  for(let i=0;i<m.length;i++){const v=cl(m[i]*1.6*(1-.7*cl(wide[i]*1.4)))*amt*255;p[i*4]=v;p[i*4+1]=bw?v:v*.2;p[i*4+2]=bw?v:v*.06;p[i*4+3]=255}
  x.putImageData(D,0,0);return c}
+function plastic(x,w,h){
+ const D=x.getImageData(0,0,w,h),s=D.data,o=new Uint8ClampedArray(s.length),sw=Math.max(8,Math.round(w/8)),sh=Math.max(8,Math.round(h/8)),m=document.createElement('canvas'),q=document.createElement('canvas');
+ m.width=Math.round(w/4);m.height=Math.round(h/4);q.width=sw;q.height=sh;let t=m.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(x.canvas,0,0,m.width,m.height);const u=q.getContext('2d');u.imageSmoothingQuality='high';u.drawImage(m,0,0,sw,sh);t.drawImage(q,0,0,m.width,m.height);
+ const big=document.createElement('canvas');big.width=w;big.height=h;const bx=big.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(m,0,0,w,h);const B=bx.getImageData(0,0,w,h).data;big.width=big.height=m.width=q.width=0;
+ const at=(X,Y,ch)=>{X=X<0?0:X>w-1.001?w-1.001:X;Y=Y<0?0:Y>h-1.001?h-1.001:Y;const a=X|0,b=Y|0,p=X-a,r=Y-b,k=(b*w+a)*4+ch;return(s[k]*(1-p)+s[k+4]*p)*(1-r)+(s[k+w*4]*(1-p)+s[k+w*4+4]*p)*r};
+ for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const dx=X-w/2,dy=y-h/2,r=Math.hypot(dx/w,dy/h)*Math.SQRT2,e=Math.max(0,r-.3)/.7,mix=Math.min(1,1.25*e**1.6),ca=.011*r*r;
+  if(ca<.0004&&mix<.004){o[i]=s[i];o[i+1]=s[i+1];o[i+2]=s[i+2];o[i+3]=255;continue}
+  for(let ch=0;ch<3;ch++){const k=1+ca*(1-ch),v=ch===1?s[i+1]:at(w/2+dx*k,h/2+dy*k,ch);o[i+ch]=v+(B[i+ch]-v)*mix}o[i+3]=255}
+ D.data.set(o);x.putImageData(D,0,0)}
 function develop(img,max,f,o,out){
  const iw=img.naturalWidth||img.videoWidth||img.width,ih=img.naturalHeight||img.videoHeight||img.height,k=Math.min(1,max/Math.max(iw,ih)),w=Math.round(iw*k),h=Math.round(ih*k),c=out||document.createElement('canvas');c.width=w;c.height=h;
- const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);
+ const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);if(o.lens===1)plastic(x,w,h);
  const D=x.getImageData(0,0,w,h),p=D.data,L=o.lut||makeLut(f,o.ev,o.str,o.age),sc=(N-1)/255,N3=N*3,NN3=N*N*3;
  for(let i=0;i<p.length;i+=4){const r=p[i]*sc,g=p[i+1]*sc,b=p[i+2]*sc,ri=Math.min(N-2,r|0),gi=Math.min(N-2,g|0),bi=Math.min(N-2,b|0),u=r-ri,v=g-gi,t=b-bi,B=ri*3+gi*N3+bi*NN3;
   for(let j=0;j<3;j++){const q=B+j,a0=L[q]+(L[q+3]-L[q])*u,a1=L[q+N3]+(L[q+N3+3]-L[q+N3])*u,a2=L[q+NN3]+(L[q+NN3+3]-L[q+NN3])*u,a3=L[q+NN3+N3]+(L[q+NN3+N3+3]-L[q+NN3+N3])*u,e=a0+(a1-a0)*v;p[i+j]=e+(a2+(a3-a2)*v-e)*t}}
  x.putImageData(D,0,0);
- const H=f.h*o.hal*o.str;if(H>.01){x.globalCompositeOperation='screen';x.drawImage(halo(img,w,h,Math.min(1,H),!!f.bw),0,0,w,h);x.globalCompositeOperation='source-over'}
+ const H=f.h*o.hal*Math.min(o.str,1.3);if(H>.01){x.globalCompositeOperation='screen';x.drawImage(halo(img,w,h,Math.min(1,H),!!f.bw),0,0,w,h);x.globalCompositeOperation='source-over'}
  if(o.mist)addMist(c,o.mist-1,.7);
  if(o.leak)addLeak(c,o.leak,f.bw);
- const G=f.g*o.gr*o.str*255;if(G>.1){const E=x.getImageData(0,0,w,h),q=E.data,cs=Math.max(w,h)/1400,col=f.bw?0:.45;
+ const G=f.g*o.gr*Math.min(o.str,1.3)*255;if(G>.1){const E=x.getImageData(0,0,w,h),q=E.data,cs=Math.max(w,h)/1400,col=f.bw?0:.45;
   for(let y=0,i=0;y<h;y++){const ny=y/cs,yi=ny|0,fy=ny-yi,r0=(yi&511)*T,r1=(yi+1&511)*T;for(let X=0;X<w;X++,i+=4){const nx=X/cs,xi=nx|0,fx=nx-xi,A=xi&511,B=xi+1&511,n=(noise[r0+A]*(1-fx)+noise[r0+B]*fx)*(1-fy)+(noise[r1+A]*(1-fx)+noise[r1+B]*fx)*fy,l=(q[i]*.3+q[i+1]*.59+q[i+2]*.11)/255,am=G*(.3+2.8*l*(1-l)+o.age/30*(.9+2.2*(1-l))),c2=noise[(yi+191&511)*T+(xi+77&511)]*col*am*.6;q[i]+=n*am+c2;q[i+1]+=n*am;q[i+2]+=n*am-c2}}
   x.putImageData(E,0,0)}
  if(o.date){const z=Math.max(10,Math.min(w,h)*.04),s="'"+String(o.date[0]).slice(-2)+'  '+o.date[1]+'  '+o.date[2];x.font='700 '+z+'px ui-monospace,Menlo,monospace';x.textAlign='right';x.shadowColor='#ff3c00';x.shadowBlur=z*.35;x.fillStyle='#ff9a3d';x.fillText(s,w-z*1.3,h-z*1.1);x.shadowBlur=0}
@@ -226,20 +238,20 @@ const META={portra:['เนกาทีฟสี',400,'#e8b598','#6b4778'],ektar
 function canSvg(f,big){const[,iso,A,B]=META[f.id],ink=B,w=f.n.split(' '),last=w.length>2?w.slice(1).join(' '):w[1];
  return `<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="0" y="40" width="22" height="84" rx="2" fill="#1a1512"/><rect x="44" y="2" width="36" height="24" rx="3" fill="url(#mt)"/><rect x="14" y="20" width="100" height="14" rx="4" fill="url(#mt)"/><rect x="16" y="33" width="96" height="98" fill="${A}"/><path d="M16 100 C50 84 80 112 112 92 V131 H16Z" fill="${B}"/>${big?`<text x="64" y="62" text-anchor="middle" font-size="${w[0].length>7?16:20}" font-weight="700" fill="${ink}">${w[0]}</text><text x="64" y="84" text-anchor="middle" font-size="${last.length>4?14:19}" font-weight="700" fill="${ink}">${last}</text><text x="64" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" id="exp"></text>`:''}<rect x="16" y="33" width="96" height="98" fill="url(#sh)"/><rect x="14" y="129" width="100" height="14" rx="4" fill="url(#mt)"/></svg>`}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const S={ev:0,age:0,str:100,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0,exp:0};
-try{const s=JSON.parse(localStorage.filmroom||'null');if(s){film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
+const S={lens:0,ev:0,age:0,str:150,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0,exp:0};
+try{const s=JSON.parse(localStorage.filmroom||'null');if(s){const old=!s.v2;film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;if(old&&S.str===100)S.str=150;if(S.str>200)S.str=200;S.lens=s.lens===1?1:0;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
 if(![0,5,15,30].includes(S.age))S.age=0;
-function remember(){try{localStorage.filmroom=JSON.stringify({f:film.id,...S})}catch{}}
+function remember(){try{localStorage.filmroom=JSON.stringify({f:film.id,v2:1,...S})}catch{}}
 const size=()=>Math.max(24,roll.frames.length),pc=v=>v+'%',locked=()=>S.lock&&roll.frames.length>0;
 const stamp=()=>S.date==='off'?null:S.date==='pick'&&S.pick?S.pick.split('-').map(Number):[shot.getFullYear(),shot.getMonth()+1,shot.getDate()];
-const opts=()=>({age:S.age,ev:S.ev,str:S.str/100,gr:S.gr/100,hal:S.hal/100,date:stamp(),leak,mist:S.mist});
+const opts=()=>({age:S.age,ev:S.ev,str:S.str/100,gr:S.gr/100,hal:S.hal/100,date:stamp(),leak,mist:S.mist,lens:S.lens});
 let cache={},queued=false,live=null;
 function draw(){if(queued||live)return;queued=true;requestAnimationFrame(()=>{queued=false;const o=opts(),k=film.id+o.ev+'/'+o.str+'/'+o.age;if(cache.k!==k)cache={k,l:makeLut(film,o.ev,o.str,o.age)};o.lut=cache.l;develop(src,1000,film,o,$('view'))})}
 // menu
 const HALF=[0,50,100,150,200],ROWS=[
 ['ev','การล้าง (push/pull)',[-2,-1.5,-1,-.5,0,.5,1,1.5,2],v=>v?(v>0?'+':'')+v+' สต็อป':'ปกติ'],
 ['age','ความบูด (ปี)'],
-['str','ความเข้ม',[20,40,60,80,100],pc],
+['str','ความเข้ม',[25,50,75,100,125,150,175,200],pc],
 ['gr','เกรน',HALF,v=>v?pc(v):'ปิด'],
 ['hal','แสงฟุ้งรอบดวงไฟ',HALF,v=>v?pc(v):'ปิด'],
 ['date','วันที่บนภาพ',['off','shot','pick'],v=>({off:'ไม่ใส่',shot:'วันที่ถ่าย',pick:'เลือกเอง'})[v]],
@@ -369,9 +381,9 @@ $('shut').onclick=async()=>{if(bulb){bulb.stop=true;return}if(busy||!live||!$('v
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopStream();else if(document.body.classList.contains('live')&&!live)startCam()});
 $('wake').onclick=startCam;
 // light leaks
-function showLeak(){for(const k of['leak','mist','exp'])document.querySelectorAll('#sg_'+k+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S[k]))}
-for(const k of['leak','mist','exp'])$('sg_'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.b;showLeak();remember();if(!document.body.classList.contains('live')){if(k==='leak')pickLeak();draw()}};
-showLeak();showFlash();startCam();
+function showLeak(){for(const k of['leak','mist','exp','lens'])document.querySelectorAll('#sg_'+k+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S[k]))}
+for(const k of['leak','mist','exp','lens'])$('sg_'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.b;showLeak();remember();if(!document.body.classList.contains('live')){if(k==='leak')pickLeak();draw()}};
+$('camrows').prepend($('r_str'));$('camrows').onclick=e=>$('menu').onclick(e);showLeak();showFlash();startCam();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 // the roll: strips of four plus single photos. Files are made first, because iPhone only opens the share sheet straight from a tap
