@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid #ff
 button:disabled{opacity:.4;cursor:default}
 .main{background:var(--amb);border-color:var(--amb);color:#171003}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style></head><body class="live">
 <style>
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line);margin:10px 0}
 h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bottom:3px solid var(--amb)}
@@ -43,8 +43,8 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 <header><h1>ห้องล้างฟิล์ม</h1><span id="count"></span></header>
 <div class="top"><div class="left">
 <div class="stage"><canvas id="view" width="1000" height="750" role="img" aria-label="ภาพที่ล้างแล้ว"></canvas><button id="cmp">กดค้างดูต้นฉบับ</button></div>
-<div id="eyewrap" hidden><button id="flash" aria-pressed="false"></button><div id="eye"><video id="vid" playsinline muted></video></div><button id="closecam">ปิดกล้อง</button></div>
-<p id="note" role="status">ภาพนี้เป็นภาพตัวอย่าง แตะ “เปิดกล้อง” เพื่อเริ่มถ่าย</p>
+<div id="eyewrap"><button id="flash" aria-pressed="false"></button><div id="eye"><video id="vid" playsinline muted></video><button id="wake" hidden>แตะเพื่อเปิดกล้อง</button></div><button id="closecam">ห้องล้าง</button></div>
+<p id="note" role="status"></p>
 </div>
 <style>
 .load{display:grid;grid-template-columns:44px 108px 44px minmax(0,1fr);align-items:center;touch-action:pan-y}
@@ -62,11 +62,18 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 #eyewrap{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:4px 0 8px}
 #eyewrap button{font-size:15px;padding-inline:6px;white-space:nowrap}
 #flash[aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#171003}
-#eye{background:linear-gradient(#34322f,#191817);border-radius:24px;padding:16px 22px;box-shadow:inset 0 2px 0 #55524d,0 5px 0 #000}
+#eye{position:relative;background:linear-gradient(#34322f,#191817);border-radius:24px;padding:16px 22px;box-shadow:inset 0 2px 0 #55524d,0 5px 0 #000}
 #vid{display:block;width:92px;height:122px;object-fit:cover;background:#000;border-radius:5px;box-shadow:0 0 0 5px #000,0 0 0 7px #48453f}
+#eye #wake{position:absolute;inset:16px 22px;font-size:14px;line-height:1.35;padding:4px;background:#000;color:var(--amb);border:0;white-space:normal}
 #vid.wide{width:122px;height:92px}#vid.self{transform:scaleX(-1)}
 body.live .stage,body.live #acts,body.live .tray canvas,body.live .rh,body.live #roll,body.live .foot,body.live .menu{display:none}
 body.live.set .menu{display:block}
+body:not(.live) #camrows{display:none}
+#por{width:60px;min-height:44px;border:0;background:none;padding:0;position:relative}
+#por::before{content:"";position:absolute;left:0;top:6px;width:60px;height:32px;border-radius:16px;background:#4a4743}
+#por::after{content:"";position:absolute;left:3px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+#por[aria-checked=true]::before{background:var(--amb)}#por[aria-checked=true]::after{transform:translateX(28px);background:#171003}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;min-height:44px;font-size:15px}.seg button[aria-pressed=true]{background:var(--amb);color:#171003}
 body.live .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 body.live #note{text-align:center;min-height:1.5em}
 #white{position:fixed;inset:0;background:#fff;z-index:9}
@@ -93,13 +100,15 @@ body.live #note{text-align:center;min-height:1.5em}
 <div class="load" id="load"><button id="prev" aria-label="ฟิล์มก่อนหน้า">‹</button><div id="can"></div><button id="next" aria-label="ฟิล์มถัดไป">›</button><div id="desc"></div></div>
 <div class="tray" id="strip" role="group" aria-label="เลือกฟิล์ม"></div>
 <div class="acts" id="acts">
-<button class="main wide" id="livebtn">เปิดกล้อง</button>
+<button class="main wide" id="livebtn">ถ่ายรูป</button>
 <label class="btn">กล้อง iPhone<input id="cam" type="file" accept="image/*" capture="environment"></label>
 <label class="btn">เลือกรูป<input id="lib" type="file" accept="image/*"></label>
 <button id="keep">เก็บเข้าม้วน</button><button id="save">บันทึกรูป</button>
 </div>
+<div id="camrows"><div class="row"><span id="l_por">โหมดบุคคล</span><button id="por" role="switch" aria-checked="false" aria-labelledby="l_por"></button></div>
+<div class="row" id="r_blur"><span id="l_blur">ความเบลอ</span><div class="seg" role="group" aria-labelledby="l_blur"><button data-b="0">น้อย</button><button data-b="1">กลาง</button><button data-b="2">มาก</button></div></div></div>
 <div class="menu" id="menu"></div>
-<div id="livebar" hidden><button id="flip">พลิกกล้อง</button><button id="shut" aria-label="กดชัตเตอร์"></button><button id="setbtn" aria-expanded="false" aria-controls="menu">ตั้งค่า</button></div>
+<div id="livebar"><button id="flip">พลิกกล้อง</button><button id="shut" aria-label="กดชัตเตอร์"></button><button id="setbtn" aria-expanded="false" aria-controls="menu">ตั้งค่า</button></div>
 </div></div>
 <style>
 h2{font-size:20px;line-height:1.2;margin:0}
@@ -182,8 +191,8 @@ const META={portra:['เนกาทีฟสี',400,'#e8b598','#6b4778'],ektar
 function canSvg(f,big){const[,iso,A,B]=META[f.id],ink=B,w=f.n.split(' '),last=w.length>2?w.slice(1).join(' '):w[1];
  return `<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="0" y="40" width="22" height="84" rx="2" fill="#1a1512"/><rect x="44" y="2" width="36" height="24" rx="3" fill="url(#mt)"/><rect x="14" y="20" width="100" height="14" rx="4" fill="url(#mt)"/><rect x="16" y="33" width="96" height="98" fill="${A}"/><path d="M16 100 C50 84 80 112 112 92 V131 H16Z" fill="${B}"/>${big?`<text x="64" y="62" text-anchor="middle" font-size="${w[0].length>7?16:20}" font-weight="700" fill="${ink}">${w[0]}</text><text x="64" y="84" text-anchor="middle" font-size="${last.length>4?14:19}" font-weight="700" fill="${ink}">${last}</text><text x="64" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" id="exp"></text>`:''}<rect x="16" y="33" width="96" height="98" fill="url(#sh)"/><rect x="14" y="129" width="100" height="14" rx="4" fill="url(#mt)"/></svg>`}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const S={ev:0,age:0,str:100,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false};
-try{const s=JSON.parse(localStorage.filmroom||'null');if(s){film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;S.flash=!!s.flash}}catch{}
+const S={ev:0,age:0,str:100,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,por:false,blur:1};
+try{const s=JSON.parse(localStorage.filmroom||'null');if(s){film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;S.flash=!!s.flash;S.por=!!s.por;if([0,1,2].includes(s.blur))S.blur=s.blur}}catch{}
 if(![0,5,15,30].includes(S.age))S.age=0;
 function remember(){try{localStorage.filmroom=JSON.stringify({f:film.id,...S})}catch{}}
 const size=()=>roll.size||24,pc=v=>v+'%',locked=()=>S.lock&&roll.frames.length>0;
@@ -256,12 +265,13 @@ let facing='environment',busy=false;
 const base=()=>({facingMode:facing,width:{ideal:3840},height:{ideal:2160}}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 function screenMode(on){document.body.classList.toggle('live',on);$('livebar').hidden=$('eyewrap').hidden=!on}
 function showFlash(){$('flash').textContent='แฟลช '+(S.flash?'เปิด':'ปิด');$('flash').setAttribute('aria-pressed',S.flash)}
-function stopCam(){if(live)live.getTracks().forEach(t=>t.stop());live=null;$('vid').srcObject=null;screenMode(false);document.body.classList.remove('set');$('setbtn').setAttribute('aria-expanded',false);$('setbtn').textContent='ตั้งค่า';draw()}
-async function startCam(){if(busy)return;busy=true;if(live)live.getTracks().forEach(t=>t.stop());live=null;
- try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:base()}),v=$('vid');screenMode(true);v.srcObject=s;v.classList.toggle('self',facing==='user');live=s;await v.play();
+function stopStream(){if(live)live.getTracks().forEach(t=>t.stop());live=null;$('vid').srcObject=null}
+function stopCam(){stopStream();screenMode(false);document.body.classList.remove('set');$('setbtn').setAttribute('aria-expanded',false);$('setbtn').textContent='ตั้งค่า';draw()}
+async function startCam(){if(busy)return;busy=true;stopStream();screenMode(true);$('wake').hidden=true;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:base()}),v=$('vid');v.srcObject=s;v.classList.toggle('self',facing==='user');live=s;await v.play();
   const tr=s.getVideoTracks()[0],cap=tr.getCapabilities?.();$('flash').style.visibility=facing==='environment'&&cap&&cap.torch===false?'hidden':'';
   showFlash();frameShape();$('note').textContent='';scrollTo({top:0});label()}
- catch(e){stopCam();$('note').textContent=e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์ในการตั้งค่าแล้วลองใหม่':'เปิดกล้องไม่ได้ ใช้ปุ่ม “กล้อง iPhone” แทนได้'}
+ catch(e){stopStream();$('wake').hidden=false;$('note').textContent=e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์แล้วแตะช่องมองเพื่อลองใหม่':'เปิดกล้องไม่ได้ แตะช่องมองเพื่อลองใหม่'}
  busy=false}
 function frameShape(){const v=$('vid');v.classList.toggle('wide',v.videoWidth>v.videoHeight)}
 $('vid').addEventListener('resize',frameShape);
@@ -277,16 +287,56 @@ $('shut').onclick=async()=>{if(busy||!live||!$('vid').videoWidth)return;if(roll.
   if(!live)return;
   src=grab();isSample=false;shot=new Date();
   $('white').hidden=true;if(S.flash&&back&&live)torch(false);
-  $('note').textContent='กำลังล้างรูป…';await wait(60);
+  let miss='';$('note').textContent=S.por?'กำลังล้างรูปและเบลอฉากหลัง…':'กำลังล้างรูป…';await wait(60);
+  if(S.por)try{const p=await portrait(src,S.blur);if(p)src=p;else miss=' · ไม่พบคน จึงไม่ได้เบลอ'}catch{miss=' · โหมดบุคคลใช้ไม่ได้ จึงไม่ได้เบลอ'}
   await $('keep').onclick();thumbs();$('note').textContent='';
-  if(roll.frames.length>n)open(roll.frames[n],n,(F.find(f=>f.id===roll.frames[n].film)||film).n+' · เฟรม '+(n+1));
+  if(roll.frames.length>n)open(roll.frames[n],n,(F.find(f=>f.id===roll.frames[n].film)||film).n+' · เฟรม '+(n+1)+miss);
   else $('note').textContent='ล้างรูปไม่สำเร็จ ลองถ่ายใหม่'}
  finally{$('white').hidden=true;busy=false;$('shut').disabled=false}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&live)stopCam()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopStream();else if(document.body.classList.contains('live')&&!live)startCam()});
+$('wake').onclick=startCam;
+// portrait mode
+function showPor(){$('por').setAttribute('aria-checked',S.por);$('r_blur').hidden=!S.por;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S.blur))}
+$('por').onclick=async()=>{S.por=!S.por;showPor();remember();if(S.por)prepare()};
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(b){S.blur=+b.dataset.b;showPor();remember()}};
+async function prepare(){const n=$('note');n.textContent='กำลังเตรียมโหมดบุคคล…';try{await segmenter();n.textContent=S.por?'โหมดบุคคลพร้อมแล้ว':''}catch{n.textContent='โหลดโหมดบุคคลไม่ได้ ต่อเน็ตแล้วลองใหม่'}}
+showPor();
+showFlash();startCam().then(()=>{if(S.por&&live)prepare()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 $('dsave').onclick=async()=>{$('dmsg').textContent=await store(cur.fr)};
 
+// portrait: find the person on-device, then blur only what is behind
+let segP=null;
+function segmenter(){return segP||=Promise.race([(async()=>{const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',m=await import(V+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+ return m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',delegate:'CPU'},canvas:document.createElement('canvas'),runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false})})(),new Promise((_,r)=>setTimeout(()=>r(Error('timeout')),30000))]).catch(e=>{segP=null;throw e})}
+function scaled(img,max){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return[c,x.getImageData(0,0,c.width,c.height)]}
+async function portrait(img,level){
+ const sg=await segmenter(),[sc,sd]=scaled(img,384),w=sc.width,h=sc.height,n=w*h,res=sg.segment(sc),mk=res.confidenceMasks[0],raw=mk.getAsFloat32Array(),mw=mk.width,mh=mk.height,p=new Float32Array(n);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)p[y*w+x]=raw[Math.min(mh-1,y*mh/h|0)*mw+Math.min(mw-1,x*mw/w|0)];
+ res.close?.();
+ // some model builds return the background instead: top corners would then read as "person"
+ let co=0,ce=0,cc=0,ec=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=p[y*w+x];if(y<h*.12&&(x<w*.12||x>w*.88)){co+=v;cc++}if(y>h*.6&&x>w*.35&&x<w*.65){ce+=v;ec++}}
+ if(co/cc>.8&&ce/ec<.3)for(let i=0;i<n;i++)p[i]=1-p[i];
+ let area=0;for(const v of p)if(v>.5)area++;if(area<n*.015)return null;
+ // guided filter so the edge follows the photo
+ const I=new Float32Array(n),Ip=new Float32Array(n),II=new Float32Array(n),d=sd.data;for(let i=0;i<n;i++){I[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;Ip[i]=I[i]*p[i];II[i]=I[i]*I[i]}
+ const mI=I.slice(),mp=p.slice();for(const q of[mI,mp,Ip,II])blur(q,w,h,4);
+ const A=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){A[i]=(Ip[i]-mI[i]*mp[i])/(II[i]-mI[i]*mI[i]+.002);B[i]=mp[i]-A[i]*mI[i]}blur(A,w,h,3);blur(B,w,h,3);
+ const W=img.width,H=img.height,ab=(x,y)=>{const u=Math.max(0,Math.min(w-1.001,(x+.5)*w/W-.5)),v=Math.max(0,Math.min(h-1.001,(y+.5)*h/H-.5)),xi=u|0,yi=v|0,fx=u-xi,fy=v-yi,k=yi*w+xi,a=(1-fx)*(1-fy),b=fx*(1-fy),c=(1-fx)*fy,e=fx*fy;return[A[k]*a+A[k+1]*b+A[k+w]*c+A[k+w+1]*e,B[k]*a+B[k+1]*b+B[k+w]*c+B[k+w+1]*e]};
+ const soft=t=>{t=cl((t-.2)/.6);return t*t*(3-2*t)};
+ // lens-like disc blur of the background only
+ const[bc,bd]=scaled(img,640),bw=bc.width,bh=bc.height,m=bw*bh,q=bd.data,L=new Float32Array(m*3),wt=new Float32Array(m),pw=Float32Array.from({length:256},(_,i)=>(i/255)**2.2);
+ for(let i=0;i<m;i++){const x=i%bw,y=i/bw|0,g=(q[i*4]*.3+q[i*4+1]*.59+q[i*4+2]*.11)/255,[a,b]=ab((x+.5)*W/bw-.5,(y+.5)*H/bh-.5),f=soft(a*g+b);wt[i]=Math.max(0,1-f*1.15);const hi=g>.85?1+(g-.85)*6:1;for(let j=0;j<3;j++)L[i*3+j]=pw[q[i*4+j]]*hi}
+ const R=[4.5,8.5,14][level],S0=56,dx=[],dy=[];for(let k=0;k<S0;k++){const r=R*Math.sqrt((k+.5)/S0),t=k*2.39996;dx.push(Math.round(Math.cos(t)*r));dy.push(Math.round(Math.sin(t)*r))}
+ const O=[0,1,2].map(()=>new Float32Array(m));
+ for(let y=0;y<bh;y++){if(y%120===119)await new Promise(r=>setTimeout(r));for(let x=0;x<bw;x++){let r=0,g=0,b=0,s=0;for(let k=0;k<S0;k++){const X=x+dx[k],Y=y+dy[k];if(X<0||Y<0||X>=bw||Y>=bh)continue;const i=Y*bw+X,t=wt[i];s+=t;r+=L[i*3]*t;g+=L[i*3+1]*t;b+=L[i*3+2]*t}const i=y*bw+x;if(s<.5){r=L[i*3];g=L[i*3+1];b=L[i*3+2];s=1}O[0][i]=r/s;O[1][i]=g/s;O[2][i]=b/s}}
+ for(const o of O)blur(o,bw,bh,1);
+ for(let i=0;i<m;i++)for(let j=0;j<3;j++)q[i*4+j]=255*cl(O[j][i])**(1/2.2);
+ bc.getContext('2d').putImageData(bd,0,0);
+ const fc=document.createElement('canvas');fc.width=W;fc.height=H;const fx=fc.getContext('2d',{willReadFrequently:true});fx.imageSmoothingQuality='high';fx.drawImage(bc,0,0,W,H);const G=fx.getImageData(0,0,W,H),g=G.data,o=img.getContext('2d').getImageData(0,0,W,H).data;
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){const[a,b]=ab(x,y),f=soft(a*(o[i]*.3+o[i+1]*.59+o[i+2]*.11)/255+b);for(let j=0;j<3;j++)g[i+j]+=(o[i+j]-g[i+j])*f}
+ fx.putImageData(G,0,0);return fc}
 // sample scene
 src=(()=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');let s=9;const R=()=>(s=s*16807%2147483647)/2147483647,gr=(y0,y1,...a)=>{const g=x.createLinearGradient(0,y0,0,y1);a.forEach((k,i)=>g.addColorStop(i/(a.length-1),k));return g};
  x.fillStyle=gr(0,520,'#2f6cae','#79a9d0','#f0c9a0');x.fillRect(0,0,1200,520);
