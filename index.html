@@ -28,7 +28,6 @@ button:disabled{opacity:.4;cursor:default}
 <style>
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line);margin:10px 0}
 h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bottom:3px solid var(--amb)}
-#count{color:var(--amb);font-weight:600;white-space:nowrap;padding-bottom:8px}
 .top{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .stage{position:relative;background:#000;display:grid;place-items:center;border-radius:4px;overflow:hidden}
 #view{display:block;max-width:100%;max-height:44vh;width:auto;height:auto}
@@ -40,7 +39,7 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 <linearGradient id="mt"><stop offset="0" stop-color="#26262a"/><stop offset=".3" stop-color="#b9b9bf"/><stop offset=".5" stop-color="#5b5b61"/><stop offset="1" stop-color="#161618"/></linearGradient>
 <linearGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs></svg>
 <div class="wrap">
-<header><h1>ห้องล้างฟิล์ม</h1><span id="count"></span></header>
+<header><h1>ห้องล้างฟิล์ม</h1></header>
 <div class="top"><div class="left">
 <div class="stage"><canvas id="view" width="1000" height="750" role="img" aria-label="ภาพที่ล้างแล้ว"></canvas><button id="cmp">กดค้างดูต้นฉบับ</button></div>
 <div id="eyewrap"><button id="flash" aria-pressed="false"></button><div id="eye"><video id="vid" playsinline muted></video><button id="wake" hidden>แตะเปิด</button></div><button id="closecam">ห้องล้าง</button></div>
@@ -74,7 +73,8 @@ body.live #note{text-align:center;min-height:1.5em}
 #livebar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--bg);padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:18px;align-items:center;max-width:560px;margin:auto}
 #lb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lb button{padding-inline:6px}#saveroll{grid-column:1/-1}
 #shut{width:108px;height:108px;justify-self:end;border-radius:50%;background:var(--amb);border:5px solid #0b0b0b;box-shadow:0 0 0 3px var(--amb);padding:0}
-#shut:active{transform:scale(.93)}#shut:disabled{opacity:.45}
+#shut:active{transform:scale(.93)}#shut:disabled{opacity:.45}#shut{font-size:30px;color:#171003}#shut.open{background:#d93a2f;box-shadow:0 0 0 3px #d93a2f;color:#fff;opacity:1}
+body:not(.live) #r_exp{display:none}
 .acts .wide{grid-column:1/-1}
 .acts input{position:absolute;opacity:0;width:1px;height:1px}
 .menu{margin-top:14px;border-top:1px solid var(--line)}
@@ -100,7 +100,7 @@ body.live #note{text-align:center;min-height:1.5em}
 <label class="btn">เลือกรูป<input id="lib" type="file" accept="image/*"></label>
 <button id="keep">เก็บเข้าม้วน</button><button id="save">บันทึกรูป</button>
 </div>
-<div id="camrows"><div class="row"><span id="l_mist">ความฟุ้ง</span><div class="seg" id="sg_mist" role="group" aria-labelledby="l_mist"><button data-b="0">ปิด</button><button data-b="1">A นวล</button><button data-b="2">B ฝัน</button></div></div><div class="row"><span id="l_leak">แสงรั่ว</span><div class="seg" id="sg_leak" role="group" aria-labelledby="l_leak"><button data-b="0">ปิด</button><button data-b="1">บางภาพ</button><button data-b="2">ทุกภาพ</button></div></div></div>
+<div id="camrows"><div class="row" id="r_exp"><span id="l_exp">ชัตเตอร์</span><div class="seg" id="sg_exp" role="group" aria-labelledby="l_exp"><button data-b="0">ปกติ</button><button data-b="1">1 วิ</button><button data-b="2">2 วิ</button><button data-b="3">B</button></div></div><div class="row"><span id="l_mist">ความฟุ้ง</span><div class="seg" id="sg_mist" role="group" aria-labelledby="l_mist"><button data-b="0">ปิด</button><button data-b="1">A นวล</button><button data-b="2">B ฝัน</button></div></div><div class="row"><span id="l_leak">แสงรั่ว</span><div class="seg" id="sg_leak" role="group" aria-labelledby="l_leak"><button data-b="0">ปิด</button><button data-b="1">บางภาพ</button><button data-b="2">ทุกภาพ</button></div></div></div>
 <div class="menu" id="menu"></div>
 <div id="livebar"><div id="lb"><button id="saveroll">บันทึกม้วน</button><button id="flip">พลิกกล้อง</button><button id="setbtn" aria-expanded="false" aria-controls="menu">ตั้งค่า</button></div><button id="shut" aria-label="กดชัตเตอร์"></button></div>
 </div></div>
@@ -226,8 +226,8 @@ const META={portra:['เนกาทีฟสี',400,'#e8b598','#6b4778'],ektar
 function canSvg(f,big){const[,iso,A,B]=META[f.id],ink=B,w=f.n.split(' '),last=w.length>2?w.slice(1).join(' '):w[1];
  return `<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="0" y="40" width="22" height="84" rx="2" fill="#1a1512"/><rect x="44" y="2" width="36" height="24" rx="3" fill="url(#mt)"/><rect x="14" y="20" width="100" height="14" rx="4" fill="url(#mt)"/><rect x="16" y="33" width="96" height="98" fill="${A}"/><path d="M16 100 C50 84 80 112 112 92 V131 H16Z" fill="${B}"/>${big?`<text x="64" y="62" text-anchor="middle" font-size="${w[0].length>7?16:20}" font-weight="700" fill="${ink}">${w[0]}</text><text x="64" y="84" text-anchor="middle" font-size="${last.length>4?14:19}" font-weight="700" fill="${ink}">${last}</text><text x="64" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" id="exp"></text>`:''}<rect x="16" y="33" width="96" height="98" fill="url(#sh)"/><rect x="14" y="129" width="100" height="14" rx="4" fill="url(#mt)"/></svg>`}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const S={ev:0,age:0,str:100,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0};
-try{const s=JSON.parse(localStorage.filmroom||'null');if(s){film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist}}catch{}
+const S={ev:0,age:0,str:100,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0,exp:0};
+try{const s=JSON.parse(localStorage.filmroom||'null');if(s){film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
 if(![0,5,15,30].includes(S.age))S.age=0;
 function remember(){try{localStorage.filmroom=JSON.stringify({f:film.id,...S})}catch{}}
 const size=()=>Math.max(24,roll.frames.length),pc=v=>v+'%',locked=()=>S.lock&&roll.frames.length>0;
@@ -261,7 +261,7 @@ function label(){
  $('can').innerHTML=canSvg(film,1);$('exp').textContent=size()+' ภาพ';
  $('can').setAttribute('aria-label','ฟิล์ม '+film.n);
  F.forEach(f=>{const b=$('f_'+f.id);b.setAttribute('aria-pressed',f===film);b.disabled=locked()&&f!==film});$('prev').disabled=$('next').disabled=locked();
- const n=roll.frames.length,full=n>=size();$('count').textContent='ม้วน '+(roll.no||1)+(full?' · เต็มแล้ว':' · เฟรม '+(n+1)+' จาก '+size());$('keep').disabled=full}
+ const n=roll.frames.length,full=n>=size();$('keep').disabled=full}
 $('strip').innerHTML=F.map(f=>`<button id="f_${f.id}" aria-label="${f.n}">${canSvg(f)}<canvas width="248" height="186"></canvas></button>`).join('');
 const choose=f=>{if(locked())return;film=f;label();draw();remember()},move=d=>choose(F[(F.indexOf(film)+d+F.length)%F.length]);
 F.forEach(f=>$('f_'+f.id).onclick=()=>choose(f));
@@ -281,8 +281,26 @@ $('cmp').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();cmp(1
 const exportBlob=()=>new Promise(r=>develop(src,2400,film,opts()).toBlob(r,'image/jpeg',.92));
 // storage
 const db=new Promise(r=>{try{const q=indexedDB.open('filmroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
-const put=async()=>{const d=await db;if(!d)return;try{d.transaction('k','readwrite').objectStore('k').put(roll,'roll')}catch{}};
-db.then(d=>{if(!d)return;try{const q=d.transaction('k').objectStore('k').get('roll');q.onsuccess=()=>{if(q.result&&!roll.frames.length){roll=q.result;if(locked())film=F.find(f=>f.id===roll.film)||film;showRoll();label();draw()}}}catch{}});
+let chain=Promise.resolve(),lost=0;
+const req=q=>new Promise((r,x)=>{q.onsuccess=()=>r(q.result);q.onerror=()=>x(q.error)});
+async function save(d,now){
+ const fr=now.frames.slice(),add=[];
+ for(const f of fr)if(!f.id){f.id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+ for(const f of fr)if(!f.kept)add.push([f,await f.blob.arrayBuffer()]);
+ const t=d.transaction('k','readwrite'),s=t.objectStore('k'),done=new Promise((r,x)=>{t.oncomplete=r;t.onerror=t.onabort=()=>x(t.error)});
+ for(const[f,b]of add)s.put(b,f.id);
+ s.put({film:now.film,no:now.no||1,frames:fr.map(({id,film,age,saved})=>({id,film,age,saved}))},'meta');s.delete('roll');
+ const ids=new Set(fr.map(f=>f.id)),ks=s.getAllKeys();ks.onsuccess=()=>{for(const k of ks.result)if(/^f/.test(k)&&!ids.has(k))s.delete(k)};
+ await done;for(const[f]of add)f.kept=true}
+const put=()=>chain=chain.then(async()=>{const d=await db;if(d)await save(d,roll)}).catch(()=>{$('note').textContent='เก็บรูปลงเครื่องไม่สำเร็จ กดบันทึกม้วนก่อนปิดแอป'});
+// load before the first shot, so a new photo never replaces the stored roll
+const ready=(async()=>{const d=await db;if(!d)return;try{
+  const get=k=>req(d.transaction('k').objectStore('k').get(k)),m=await get('meta'),old=m?null:await get('roll'),out=[];
+  if(m)for(const f of m.frames){const b=await get(f.id);if(b&&b.byteLength)out.push({...f,kept:true,blob:new Blob([b],{type:'image/jpeg'})});else lost++}
+  else if(old)for(const f of old.frames){try{const b=await f.blob.arrayBuffer();if(!b.byteLength)throw 0;out.push({film:f.film,age:f.age,saved:f.saved,blob:new Blob([b],{type:'image/jpeg'})})}catch{lost++}}
+  else return;
+  roll={film:(m||old).film,no:(m||old).no,frames:out};if(locked())film=F.find(f=>f.id===roll.film)||film;showRoll();label();draw();thumbs();
+  if(old||lost)await put();if(lost)$('note').textContent='มีรูปเก่า '+lost+' รูปเสียหาย กู้คืนไม่ได้'}catch{}})();
 let urls=[];
 function showRoll(){urls.forEach(u=>URL.revokeObjectURL(u));urls=roll.frames.map(f=>URL.createObjectURL(f.blob));$('roll').innerHTML=Array.from({length:Math.max(size(),roll.frames.length)},(_,i)=>urls[i]?`<button data-i="${i}" aria-label="เฟรม ${i+1}"><img src="${urls[i]}" alt=""></button>`:`<span>${i+1}</span>`).join('');$('fresh').disabled=!roll.frames.length}
 $('roll').onclick=e=>{const b=e.target.closest('button');if(b)open(roll.frames[+b.dataset.i],+b.dataset.i)};
@@ -290,7 +308,7 @@ let durl;
 function open(fr,i,msg){cur={fr,i};if(durl)URL.revokeObjectURL(durl);durl=URL.createObjectURL(fr.blob);$('dimg').src=durl;$('dmsg').textContent=msg||(F.find(f=>f.id===fr.film)||film).n+(fr.age?' บูด '+fr.age+' ปี':'');$('ddel').hidden=i==null;$('dclose').textContent=live?'ถ่ายต่อ':'ปิด';$('dclose').className=live?'main':'';$('dlg').showModal?.()}
 $('dclose').onclick=()=>$('dlg').close();
 $('ddel').onclick=()=>{roll.frames.splice(cur.i,1);$('dlg').close();showRoll();label();put()};
-$('keep').onclick=async()=>{$('keep').disabled=true;const blob=await exportBlob();if(!blob){$('note').textContent='ล้างรูปไม่สำเร็จ ลองใช้รูปที่เล็กลง';label();return}if(!roll.frames.length)roll.film=film.id;roll.frames.push({blob,film:film.id,age:S.age});showRoll();label();put();$('note').textContent='เก็บเฟรมที่ '+roll.frames.length+' แล้ว'};
+$('keep').onclick=async()=>{$('keep').disabled=true;await ready;const blob=await exportBlob();if(!blob){$('note').textContent='ล้างรูปไม่สำเร็จ ลองใช้รูปที่เล็กลง';label();return}if(!roll.frames.length)roll.film=film.id;roll.frames.push({blob,film:film.id,age:S.age});showRoll();label();put();$('note').textContent='เก็บเฟรมที่ '+roll.frames.length+' แล้ว'};
 async function store(fr){const hold='แตะค้างที่รูปเพื่อบันทึกลงเครื่อง';try{const f=new File([fr.blob],fr.film+'-'+Date.now()+'.jpg',{type:'image/jpeg'});if(!navigator.canShare?.({files:[f]}))return hold;await navigator.share({files:[f]});return 'เรียบร้อย'}catch(e){return e.name==='AbortError'?'ยังไม่ได้บันทึก':hold}}
 $('save').onclick=async()=>{const b=await exportBlob();if(b)open({blob:b,film:film.id,age:S.age},null,'กดบันทึก แล้วเลือก “บันทึกภาพ”')};
 // live camera: small plain viewfinder, the film look appears only after the shot
@@ -314,11 +332,35 @@ function grab(){const v=$('vid'),W=v.videoWidth,H=v.videoHeight,q=W>H?4/3:3/4;le
 $('livebtn').onclick=startCam;$('closecam').onclick=()=>{if(!busy)stopCam()};$('flip').onclick=()=>{if(busy)return;facing=facing==='user'?'environment':'user';startCam()};
 $('flash').onclick=()=>{S.flash=!S.flash;showFlash();remember()};
 $('setbtn').onclick=()=>{const on=document.body.classList.toggle('set');$('setbtn').setAttribute('aria-expanded',on);$('setbtn').textContent=on?'ซ่อนตั้งค่า':'ตั้งค่า'};
-$('shut').onclick=async()=>{if(busy||!live||!$('vid').videoWidth)return;if(roll.frames.length>=size()){$('note').textContent='ครบม้วนแล้ว กดบันทึกม้วน แล้วเริ่มม้วนใหม่';return}
+// long exposure: add up video frames. Lights keep their brightest value, everything else is averaged
+let bulb=null;
+async function expose(mode){
+ const v=$('vid'),B=$('shut'),job=bulb={stop:false},handheld=mode<3;
+ const lock=await navigator.wakeLock?.request?.('screen').catch(()=>null);
+ try{
+  if(!handheld){B.disabled=false;B.classList.add('open');for(let t=2;t>0;t--){B.textContent=t;$('note').textContent='วางให้นิ่ง กำลังจะเปิดชัตเตอร์';for(let i=0;i<10;i++){await wait(100);if(job.stop||!live)return null}}}
+  const W=v.videoWidth,H=v.videoHeight,q=W>H?4/3:3/4;let w=W,hh=Math.round(W/q);if(hh>H){hh=H;w=Math.round(H*q)}
+  const k=Math.min(1,1600/Math.max(w,hh)),cw=Math.round(w*k),ch=Math.round(hh*k),mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;return c.getContext('2d',{willReadFrequently:true})};
+  const mx=mk(),av=mk(),N3=cw*ch,sum=new Float32Array(N3*3),put1=x=>x.drawImage(v,(W-w)/2,(H-hh)/2,w,hh,0,0,cw,ch);
+  let blocks=0,n=0,last=-1,frames=0;const flush=()=>{if(!n)return;const d=av.getImageData(0,0,cw,ch).data;for(let i=0,j=0;i<N3;i++){const p=i*4;sum[j++]+=d[p]*n;sum[j++]+=d[p+1]*n;sum[j++]+=d[p+2]*n}blocks+=n;n=0};
+  const t0=performance.now(),max=handheld?mode*1000:60000;B.classList.add('open');$('note').textContent=handheld?'กำลังเปิดชัตเตอร์ ขยับกล้องได้เลย':'ชัตเตอร์เปิดอยู่ กดอีกครั้งเพื่อปิด';
+  if(S.flash)setTimeout(()=>{$('white').hidden=true;if(live&&facing==='environment')torch(false)},350);
+  mx.globalCompositeOperation='lighten';
+  for(;;){const t=performance.now()-t0;if(!live||(v.videoWidth!==W))return null;if((t>=max||job.stop)&&frames)break;
+   B.textContent=handheld?Math.max(1,Math.ceil((max-t)/1000)):Math.floor(t/1000);
+   if(v.currentTime!==last){last=v.currentTime;frames++;put1(mx);n++;av.globalAlpha=1/n;put1(av);if(n===10)flush()}
+   await new Promise(r=>{let done=0;const go=()=>{if(!done){done=1;r()}};v.requestVideoFrameCallback?v.requestVideoFrameCallback(go):requestAnimationFrame(go);setTimeout(go,120)})}
+  flush();B.disabled=true;
+  const D=mx.getImageData(0,0,cw,ch),d=D.data,ss=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},str=handheld?.85:1;
+  for(let i=0;i<N3;i++){const p=i*4,j=i*3,r=sum[j]/blocks,g=sum[j+1]/blocks,b=sum[j+2]/blocks,ml=Math.max(d[p],d[p+1],d[p+2])/255,al=(r*.3+g*.59+b*.11)/255,f=str*ss(.5,.88,ml)*(1-ss(.42,.72,al));d[p]=r+(d[p]-r)*f;d[p+1]=g+(d[p+1]-g)*f;d[p+2]=b+(d[p+2]-b)*f}
+  mx.putImageData(D,0,0);return mx.canvas
+ }finally{bulb=null;B.classList.remove('open');B.textContent='';lock?.release?.().catch(()=>{})}}
+$('shut').onclick=async()=>{if(bulb){bulb.stop=true;return}if(busy||!live||!$('vid').videoWidth||$('vid').readyState<2)return;busy=true;await ready;busy=false;if(!live)return;if(roll.frames.length>=size()){$('note').textContent='ครบม้วนแล้ว กดบันทึกม้วน แล้วเริ่มม้วนใหม่';return}
  busy=true;$('shut').disabled=true;const back=facing==='environment',n=roll.frames.length;
  try{if(S.flash){if(back)await torch(true);else $('white').hidden=false;await wait(550)}
   if(!live)return;
-  src=grab();isSample=false;shot=new Date();$('vid').style.opacity=0;setTimeout(()=>$('vid').style.opacity='',180);
+  const pic=S.exp?await expose(S.exp):grab();if(!pic){$('note').textContent='ยกเลิกการถ่าย';return}
+  src=pic;isSample=false;shot=new Date();$('vid').style.opacity=0;setTimeout(()=>$('vid').style.opacity='',180);
   $('white').hidden=true;if(S.flash&&back&&live)torch(false);
   $('note').textContent='กำลังล้างรูป…';pickLeak();await wait(60);
   await $('keep').onclick();thumbs();if(roll.frames.length>n)$('note').textContent='เก็บเฟรมที่ '+(n+1)+' แล้ว'+(n+1>=size()?' ครบม้วนแล้ว กดบันทึกม้วน':'');
@@ -327,8 +369,8 @@ $('shut').onclick=async()=>{if(busy||!live||!$('vid').videoWidth)return;if(roll.
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopStream();else if(document.body.classList.contains('live')&&!live)startCam()});
 $('wake').onclick=startCam;
 // light leaks
-function showLeak(){for(const k of['leak','mist'])document.querySelectorAll('#sg_'+k+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S[k]))}
-for(const k of['leak','mist'])$('sg_'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.b;showLeak();remember();if(!document.body.classList.contains('live')){if(k==='leak')pickLeak();draw()}};
+function showLeak(){for(const k of['leak','mist','exp'])document.querySelectorAll('#sg_'+k+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S[k]))}
+for(const k of['leak','mist','exp'])$('sg_'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.b;showLeak();remember();if(!document.body.classList.contains('live')){if(k==='leak')pickLeak();draw()}};
 showLeak();showFlash();startCam();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
@@ -338,16 +380,17 @@ function wipe(b){b.onclick=()=>{if(!roll.frames.length)return;if(!b.arm){b.arm=1
  b.arm=0;b.textContent='เริ่มม้วนใหม่';roll={film:null,frames:[],no:(roll.no||1)+1};showRoll();label();put();$('rdlg').close();$('note').textContent='ใส่ม้วนใหม่แล้ว'}}
 wipe($('fresh'));wipe($('rnew'));
 let sheet=0,files={},surls=[];
-async function openRoll(){if(busy)return;const id=++sheet,fr=roll.frames.slice(),R=$('rdlg');surls.forEach(u=>URL.revokeObjectURL(u));surls=[];$('rlist').innerHTML='';files={};$('rbtn').hidden=true;$('rnew').hidden=!fr.length;
+async function readPhoto(f,u){for(let n=0;n<3;n++){const l=URL.createObjectURL(f.blob);u.push(l);const a=new Image(),ok=await new Promise(r=>{a.onload=()=>r(true);a.onerror=()=>r(false);a.src=l;setTimeout(()=>r(false),8000)});if(ok&&a.naturalWidth)return a;await wait(150)}return null}
+async function openRoll(){await ready;if(busy)return;const id=++sheet,fr=roll.frames.slice(),R=$('rdlg');surls.forEach(u=>URL.revokeObjectURL(u));surls=[];$('rlist').innerHTML='';files={};$('rbtn').hidden=true;$('rnew').hidden=!fr.length;
  if(!R.open)R.showModal();if(!fr.length){$('rmsg').textContent='ยังไม่มีรูปในม้วน';return}
- const no=roll.no||1,nm=f=>(F.find(q=>q.id===f.film)||F[0]),two=n=>String(n).padStart(2,'0'),strips=[],tot=Math.ceil(fr.length/4);
+ const no=roll.no||1,nm=f=>(F.find(q=>q.id===f.film)||F[0]),two=n=>String(n).padStart(2,'0'),bad=new Set(),strips=[],tot=Math.ceil(fr.length/4);
  try{for(let i=0;i<tot;i++){$('rmsg').textContent='กำลังทำแถบฟิล์ม '+(i+1)+' จาก '+tot+'…';const four=fr.slice(i*4,i*4+4),im=[],u=[];
-   for(const f of four){const a=new Image(),l=URL.createObjectURL(f.blob);u.push(l);a.src=l;await a.decode();im.push(a)}
+   for(const f of four){const a=await readPhoto(f,u);if(!a)bad.add(f);im.push(a)}
    const c=filmStrip(im,i*4+1,four.map(f=>nm(f).n.toUpperCase())),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));u.forEach(l=>URL.revokeObjectURL(l));c.width=c.height=0;if(id!==sheet)return;if(!b)throw 0;
    strips.push(new File([b],'roll'+no+'-strip'+two(i+1)+'.jpg',{type:'image/jpeg'}));const p=document.createElement('img');p.alt='แถบฟิล์มที่ '+(i+1);p.src=URL.createObjectURL(b);surls.push(p.src);$('rlist').append(p)}
  }catch{if(id===sheet)$('rmsg').textContent='ทำแถบฟิล์มไม่สำเร็จ ลองใหม่อีกครั้ง';return}
- files={strip:strips,single:fr.map((f,i)=>new File([f.blob],'roll'+no+'-'+two(i+1)+'-'+f.film+'.jpg',{type:'image/jpeg'})),fr};
- $('rstrip').textContent='แถบฟิล์ม '+tot+' รูป';$('rsingle').textContent='รูปเดี่ยว '+fr.length+' รูป';$('rbtn').hidden=false;$('rmsg').textContent='แตะปุ่ม แล้วเลือก “บันทึกรูปภาพ”'}
+ files={strip:strips,single:fr.map((f,i)=>bad.has(f)?null:new File([f.blob],'roll'+no+'-'+two(i+1)+'-'+f.film+'.jpg',{type:'image/jpeg'})).filter(Boolean),fr};
+ $('rstrip').textContent='แถบฟิล์ม '+tot+' รูป';$('rsingle').textContent='รูปเดี่ยว '+files.single.length+' รูป';$('rbtn').hidden=false;$('rmsg').textContent='แตะปุ่ม แล้วเลือก “บันทึกรูปภาพ”'+(bad.size?' (อ่านไม่ได้ '+bad.size+' รูป)':'')}
 async function shareSet(k){const set=files[k],fr=files.fr;if(!set)return;
  try{if(!navigator.canShare?.({files:set})){$('rmsg').textContent='แตะค้างที่รูปเพื่อบันทึกทีละรูป';return}await navigator.share({files:set});fr.forEach(f=>f.saved=true);put();$('rmsg').textContent=k==='strip'?'ส่งแถบฟิล์มแล้ว กดรูปเดี่ยวต่อได้':'ส่งรูปเดี่ยวแล้ว'}
  catch(e){$('rmsg').textContent=e.name==='AbortError'?'ยังไม่ได้บันทึก':'ส่งไม่สำเร็จ แตะค้างที่รูปเพื่อบันทึก'}}
