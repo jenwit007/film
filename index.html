@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="ห้องล้างฟิล์ม"><meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="ห้องล้างฟิล์ม"><meta name="theme-color" content="#f1eee7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
 <style>
 /* VOICE everyday, a tool for photographers
@@ -40,10 +40,11 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 <linearGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs></svg>
 <div class="wrap">
 <header><h1>ห้องล้างฟิล์ม</h1></header>
+<div id="fc" aria-live="polite"><span id="fcn">01</span><small id="fct"> / 24</small></div><div id="fname"></div>
 <div class="top"><div class="left">
 <div class="stage"><canvas id="view" width="1000" height="750" role="img" aria-label="ภาพที่ล้างแล้ว"></canvas><button id="cmp">กดค้างดูต้นฉบับ</button></div>
-<div id="eyewrap"><button id="flash" aria-pressed="false"></button><div id="eye"><video id="vid" playsinline muted></video><button id="wake" hidden>แตะเปิด</button></div><button id="closecam">ห้องล้าง</button></div>
-<div id="evq" role="group" aria-label="ชดเชยแสง"><button id="evq_d" aria-label="มืดลง">−</button><output id="evq_o" aria-live="polite"></output><button id="evq_u" aria-label="สว่างขึ้น">+</button></div>
+<div id="eyewrap"><button id="flash" aria-pressed="false"></button><div id="eye"><div id="vclip"><video id="vid" playsinline muted></video></div><button id="wake" hidden>แตะเปิด</button></div><button id="closecam">ห้องล้าง</button></div>
+<div id="evq" role="group" aria-label="ชดเชยแสง"><button id="evq_d" aria-label="มืดลง">−</button><output id="evq_o" aria-live="polite"></output><button id="evq_u" aria-label="สว่างขึ้น">+</button><span class="sep"></span><button id="fl" aria-label="ระยะเลนส์">28mm</button></div>
 <p id="note" role="status"></p>
 </div>
 <style>
@@ -140,6 +141,49 @@ dialog img{display:block;max-width:100%;max-height:64vh;margin:auto;-webkit-touc
 #rdlg{width:min(94vw,700px);max-height:86vh;overflow-y:auto}#rlist img{width:100%;max-height:none;margin:10px 0}#rbtn button{min-height:54px}#rbtn{margin-bottom:10px}
 dialog p{margin:10px 0;font-size:15px}
 .db{display:flex;flex-wrap:wrap;gap:8px}.db button{flex:1}
+
+/* minimal: cream paper, black ink, one orange accent */
+:root{color-scheme:light;--bg:#f1eee7;--panel:#e7e3da;--ink:#151515;--soft:#7d796f;--line:#cfcac0;--amb:#ff5a1f}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline-color:#151515}
+.main,.seg button[aria-pressed=true],#flash[aria-pressed=true]{color:#fff}
+button{font-weight:500}
+header{border:0;margin:14px 0 0}h1{font-size:17px;border:0;padding:0;font-weight:700}
+#fc,#fname{display:none}
+body.live #fc{display:block;font-size:84px;line-height:1;font-weight:300;letter-spacing:-.04em;margin-top:18px;font-variant-numeric:tabular-nums}
+#fc small{font-size:22px;color:var(--soft);letter-spacing:0}
+body.live #fname{display:block;font-size:15px;color:#5a574f;margin-top:4px}
+body.live #eyewrap{margin-top:max(24px,calc(40svh - 230px))}
+#eyewrap button{border:0;background:none;color:#5a574f;font-weight:400;font-size:14px;min-height:44px}
+#eyewrap #flash{justify-self:start;padding-left:0}#eyewrap #closecam{justify-self:end;padding-right:0}
+#flash[aria-pressed=true]{background:none;color:var(--amb)}
+#eye{background:none;box-shadow:none;padding:14px}
+#vclip{width:19px;height:25px;overflow:hidden;outline:1px solid #151515;outline-offset:9px;background:#000}
+#vclip.wide{width:25px;height:19px}
+#vid,#vid.wide{width:100%;height:100%;border-radius:0;box-shadow:none;transform:scale(var(--z,1))}#vid.self{transform:scale(var(--z,1)) scaleX(-1)}
+#eye #wake{inset:-6px;background:#151515;color:#fff;font-size:12px;border-radius:6px}
+#evq{gap:2px;margin:10px 0 0}#evq .sep{width:1px;height:16px;background:var(--line);margin:0 10px}
+#evq #fl{width:auto;padding:0 6px;color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+body.live .load{display:none}
+.tray{background:none;padding:0;gap:8px}
+.tray button{background:#e5e1d8;border:0;border-radius:30px;padding:10px 0}
+.tray button[aria-pressed=true]{background:#151515}
+body.live .tray{margin-top:22px}
+#livebar{background:var(--bg);grid-template-columns:minmax(0,1fr) 104px}
+#lb{display:flex;flex-wrap:wrap;gap:8px;align-content:center}
+#lb button{border:1px solid #151515;background:none;border-radius:24px;padding:8px 16px;min-height:44px;font-size:15px}
+#lb #saveroll{background:var(--amb);border-color:var(--amb);color:#fff}
+#lever{width:104px;height:40px;background:none;border:0;box-shadow:none}
+#lever::before{content:"";position:absolute;left:0;right:0;top:15px;height:10px;border-radius:5px;background:#e0dbd1}
+#lever.need{box-shadow:none}#lever.need::before{background:#ffd7c6}
+#knob{width:28px;height:28px;top:6px;left:0;border-radius:14px;background:#151515;box-shadow:none}
+#lever.need #knob{background:var(--amb)}
+#shut{width:96px;height:96px;background:#151515;border:0;box-shadow:0 0 0 6px var(--bg),0 0 0 7px #151515;color:#fff}
+#shut.open{background:#d93a2f;box-shadow:0 0 0 6px var(--bg),0 0 0 7px #d93a2f}
+.load>button{color:var(--ink)}
+.roll>*{background:#e5e1d8;color:var(--soft)}
+dialog{background:#fbfaf6;color:var(--ink)}dialog::backdrop{background:#0009}
+.sl{color:var(--soft)}#sgrid button{background:#e5e1d8}#sgrid b{color:#fff}
+#cmp{color:#fff}
 </style>
 <div class="rh"><h2>ม้วนของฉัน</h2><div class="db"><button id="saveroll2">บันทึกม้วน</button><button id="fresh">เริ่มม้วนใหม่</button></div></div>
 <div class="roll" id="roll"></div>
@@ -279,8 +323,8 @@ const META={portra:['เนกาทีฟสี',400,'#e8b598','#6b4778'],ektar
 function canSvg(f,big){const[,iso,A,B]=META[f.id],ink=B,w=f.n.split(' '),last=w.length>2?w.slice(1).join(' '):w[1];
  return `<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="0" y="40" width="22" height="84" rx="2" fill="#1a1512"/><rect x="44" y="2" width="36" height="24" rx="3" fill="url(#mt)"/><rect x="14" y="20" width="100" height="14" rx="4" fill="url(#mt)"/><rect x="16" y="33" width="96" height="98" fill="${A}"/><path d="M16 100 C50 84 80 112 112 92 V131 H16Z" fill="${B}"/>${big?`<text x="64" y="62" text-anchor="middle" font-size="${w[0].length>7?16:20}" font-weight="700" fill="${ink}">${w[0]}</text><text x="64" y="84" text-anchor="middle" font-size="${last.length>4?14:19}" font-weight="700" fill="${ink}">${last}</text><text x="64" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" id="exp"></text>`:''}<rect x="16" y="33" width="96" height="98" fill="url(#sh)"/><rect x="14" y="129" width="100" height="14" rx="4" fill="url(#mt)"/></svg>`}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const S={lens:0,ev:0,age:0,str:150,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0,exp:0,wind:1,dbl:0,snd:1};
-try{const s=JSON.parse(localStorage.filmroom||'null');if(s){const old=!s.v2;film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;if(old&&S.str===100)S.str=150;if(S.str>200)S.str=200;S.lens=[1,2].includes(s.lens)?s.lens:0;for(const k of['wind','dbl','snd'])if([0,1].includes(s[k]))S[k]=s[k];S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
+const S={lens:0,ev:0,age:0,str:150,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0,exp:0,wind:1,dbl:0,snd:1,fl:28};
+try{const s=JSON.parse(localStorage.filmroom||'null');if(s){const old=!s.v2;film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;if(old&&S.str===100)S.str=150;if(S.str>200)S.str=200;S.lens=[1,2].includes(s.lens)?s.lens:0;for(const k of['wind','dbl','snd'])if([0,1].includes(s[k]))S[k]=s[k];if([28,35,50].includes(s.fl))S.fl=s.fl;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
 if(![0,5,15,30].includes(S.age))S.age=0;
 function remember(){try{localStorage.filmroom=JSON.stringify({f:film.id,v2:1,...S})}catch{}}
 const size=()=>Math.max(24,roll.frames.length),pc=v=>v+'%',locked=()=>S.lock&&roll.frames.length>0;
@@ -308,7 +352,8 @@ $('menu').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;co
 $('age').onchange=e=>{S.age=+e.target.value;draw();thumbs();remember()};
 $('pick').onchange=e=>{S.pick=e.target.value||today();e.target.value=S.pick;draw();remember()};
 $('a'+S.age).checked=true;$('pick').value=S.pick;
-function label(){
+function fcount(){const n=roll.frames.length,s=size();$('fcn').textContent=String(Math.min(n+1,s)).padStart(2,'0');$('fct').textContent=' / '+s;$('fname').textContent=film.n+' · '+META[film.id][0]+(n>=s?' · ครบม้วน':'')}
+function label(){fcount();
  for(const[k,,o,fmt]of ROWS)if(o){$('o_'+k).textContent=fmt(val(k));$(k+'_d').disabled=step(k,-1)===undefined;$(k+'_u').disabled=step(k,1)===undefined}
  $('r_pick').hidden=S.date!=='pick';$('evq_o').textContent=S.ev?(S.ev>0?'+':'−')+Math.abs(S.ev):'±0';$('evq_d').disabled=$('ev_d').disabled;$('evq_u').disabled=$('ev_u').disabled;
  $('can').innerHTML=canSvg(film,1);$('exp').textContent=size()+' ภาพ';
@@ -377,10 +422,13 @@ async function startCam(){if(busy)return;busy=true;stopStream();screenMode(true)
   showFlash();frameShape();$('note').textContent='';scrollTo({top:0});label()}
  catch(e){stopStream();$('wake').hidden=false;$('note').textContent=e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์แล้วแตะช่องมองเพื่อลองใหม่':'เปิดกล้องไม่ได้ แตะช่องมองเพื่อลองใหม่'}
  busy=false}
-function frameShape(){const v=$('vid');v.classList.toggle('wide',v.videoWidth>v.videoHeight)}
+function frameShape(){const v=$('vid'),w=v.videoWidth>v.videoHeight;v.classList.toggle('wide',w);$('vclip').classList.toggle('wide',w)}
+function showFl(){$('fl').textContent=S.fl+'mm';$('vid').style.setProperty('--z',S.fl/28)}
+$('fl').onclick=()=>{S.fl={28:35,35:50,50:28}[S.fl]||28;showFl();remember()};
 $('vid').addEventListener('resize',frameShape);
 const torch=async on=>{try{await live.getVideoTracks()[0].applyConstraints({...base(),advanced:[{torch:on}]})}catch{}};
 function grab(){const v=$('vid'),W=v.videoWidth,H=v.videoHeight,q=W>H?4/3:3/4;let w=W,h=Math.round(W/q);if(h>H){h=H;w=Math.round(H*q)}
+ const z=(S.fl||28)/28;w=Math.round(w/z);h=Math.round(h/z);
  const k=Math.min(1,2400/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);return c}
 $('livebtn').onclick=startCam;$('closecam').onclick=()=>{if(!busy)stopCam()};$('flip').onclick=()=>{if(busy)return;facing=facing==='user'?'environment':'user';startCam()};
 $('flash').onclick=()=>{S.flash=!S.flash;showFlash();remember()};
@@ -392,7 +440,7 @@ async function expose(mode){
  const lock=await navigator.wakeLock?.request?.('screen').catch(()=>null);
  try{
   if(!handheld){B.disabled=false;B.classList.add('open');for(let t=2;t>0;t--){B.textContent=t;$('note').textContent='วางให้นิ่ง กำลังจะเปิดชัตเตอร์';for(let i=0;i<10;i++){await wait(100);if(job.stop||!live)return null}}}
-  const W=v.videoWidth,H=v.videoHeight,q=W>H?4/3:3/4;let w=W,hh=Math.round(W/q);if(hh>H){hh=H;w=Math.round(H*q)}
+  const W=v.videoWidth,H=v.videoHeight,q=W>H?4/3:3/4;let w=W,hh=Math.round(W/q);if(hh>H){hh=H;w=Math.round(H*q)}{const z=(S.fl||28)/28;w=Math.round(w/z);hh=Math.round(hh/z)}
   const k=Math.min(1,1600/Math.max(w,hh)),cw=Math.round(w*k),ch=Math.round(hh*k),mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;return c.getContext('2d',{willReadFrequently:true})};
   const mx=mk(),av=mk(),N3=cw*ch,sum=new Float32Array(N3*3),put1=x=>x.drawImage(v,(W-w)/2,(H-hh)/2,w,hh,0,0,cw,ch);
   let blocks=0,n=0,last=-1,frames=0;const flush=()=>{if(!n)return;const d=av.getImageData(0,0,cw,ch).data;for(let i=0,j=0;i<N3;i++){const p=i*4;sum[j++]+=d[p]*n;sum[j++]+=d[p+1]*n;sum[j++]+=d[p+2]*n}blocks+=n;n=0};
@@ -449,7 +497,7 @@ function merge(a,b){const W=a.width,H=a.height,c=document.createElement('canvas'
 // light leaks
 function showLeak(){for(const k of['leak','mist','exp','lens','wind','dbl','snd'])document.querySelectorAll('#sg_'+k+' button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===S[k]))}
 for(const k of['leak','mist','exp','lens','wind','dbl','snd'])$('sg_'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=+b.dataset.b;showLeak();remember();if(!document.body.classList.contains('live')){if(k==='leak')pickLeak();draw()}};
-$('camrows').prepend($('r_str'));for(const k of['wind','dbl','snd'])$('sg_'+k).addEventListener('click',()=>{if(k==='dbl'&&!S.dbl)pending=null;if(k==='wind'&&!S.wind)wound=true;showWind()});$('camrows').onclick=e=>$('menu').onclick(e);showLeak();showFlash();showWind();startCam();
+$('camrows').prepend($('r_str'));for(const k of['wind','dbl','snd'])$('sg_'+k).addEventListener('click',()=>{if(k==='dbl'&&!S.dbl)pending=null;if(k==='wind'&&!S.wind)wound=true;showWind()});$('camrows').onclick=e=>$('menu').onclick(e);showLeak();showFlash();showWind();showFl();fcount();startCam();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 // the roll: strips of four plus single photos. Files are made first, because iPhone only opens the share sheet straight from a tap
