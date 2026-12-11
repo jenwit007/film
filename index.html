@@ -55,14 +55,14 @@ h1{font-size:20px;line-height:1.2;margin:0 0 -1px;padding-bottom:8px;border-bott
 .tray svg{display:block;width:70%;max-width:44px;height:auto;margin:0 auto 4px}
 .tray canvas{display:block;width:100%;height:auto;border-radius:2px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-/* 0.5 cm on iPhone is about 30 CSS px */
+/* 0.3 cm on iPhone is about 19 CSS px */
 #eyewrap{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:4px 0 8px}
 #eyewrap button{font-size:15px;padding-inline:6px;white-space:nowrap}
 #flash[aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#171003}
-#eye{position:relative;background:linear-gradient(#34322f,#191817);border-radius:22px;padding:20px 28px;box-shadow:inset 0 2px 0 #55524d,0 5px 0 #000}
-#vid{display:block;width:30px;height:40px;object-fit:cover;background:#000;border-radius:3px;box-shadow:0 0 0 5px #000,0 0 0 7px #48453f}
+#eye{position:relative;background:linear-gradient(#34322f,#191817);border-radius:18px;padding:18px 24px;box-shadow:inset 0 2px 0 #55524d,0 5px 0 #000}
+#vid{display:block;width:19px;height:25px;object-fit:cover;background:#000;border-radius:3px;box-shadow:0 0 0 5px #000,0 0 0 7px #48453f}
 #eye #wake{position:absolute;inset:8px;border-radius:14px;font-size:14px;line-height:1.35;padding:4px;background:#000;color:var(--amb);border:0;white-space:normal}
-#vid.wide{width:40px;height:30px}#vid.self{transform:scaleX(-1)}
+#vid.wide{width:25px;height:19px}#vid.self{transform:scaleX(-1)}
 body.live .stage,body.live #acts,body.live .tray canvas,body.live .rh,body.live #roll,body.live .foot,body.live .menu{display:none}
 body.live.set .menu{display:block}
 body.live:not(.set) #camrows{display:none}
@@ -103,7 +103,7 @@ body:not(.live) #r_exp{display:none}
 <label class="btn">เลือกรูป<input id="lib" type="file" accept="image/*"></label>
 <button id="keep">เก็บเข้าม้วน</button><button id="save">บันทึกรูป</button>
 </div>
-<div id="camrows"><div class="row" id="r_lens"><span id="l_lens">เลนส์</span><div class="seg" id="sg_lens" role="group" aria-labelledby="l_lens"><button data-b="0">ปกติ</button><button data-b="1">พลาสติก</button></div></div><div class="row" id="r_exp"><span id="l_exp">ชัตเตอร์</span><div class="seg" id="sg_exp" role="group" aria-labelledby="l_exp"><button data-b="0">ปกติ</button><button data-b="1">1 วิ</button><button data-b="2">2 วิ</button><button data-b="3">B</button></div></div><div class="row"><span id="l_mist">ความฟุ้ง</span><div class="seg" id="sg_mist" role="group" aria-labelledby="l_mist"><button data-b="0">ปิด</button><button data-b="1">A นวล</button><button data-b="2">B ฝัน</button></div></div><div class="row"><span id="l_leak">แสงรั่ว</span><div class="seg" id="sg_leak" role="group" aria-labelledby="l_leak"><button data-b="0">ปิด</button><button data-b="1">บางภาพ</button><button data-b="2">ทุกภาพ</button></div></div></div>
+<div id="camrows"><div class="row" id="r_lens"><span id="l_lens">เลนส์</span><div class="seg" id="sg_lens" role="group" aria-labelledby="l_lens"><button data-b="0">ปกติ</button><button data-b="1">พลาสติก</button><button data-b="2">หมุน</button></div></div><div class="row" id="r_exp"><span id="l_exp">ชัตเตอร์</span><div class="seg" id="sg_exp" role="group" aria-labelledby="l_exp"><button data-b="0">ปกติ</button><button data-b="1">1 วิ</button><button data-b="2">2 วิ</button><button data-b="3">B</button></div></div><div class="row"><span id="l_mist">ความฟุ้ง</span><div class="seg" id="sg_mist" role="group" aria-labelledby="l_mist"><button data-b="0">ปิด</button><button data-b="1">A นวล</button><button data-b="2">B ฝัน</button></div></div><div class="row"><span id="l_leak">แสงรั่ว</span><div class="seg" id="sg_leak" role="group" aria-labelledby="l_leak"><button data-b="0">ปิด</button><button data-b="1">บางภาพ</button><button data-b="2">ทุกภาพ</button></div></div></div>
 <div class="menu" id="menu"></div>
 <div id="livebar"><div id="lb"><button id="saveroll">บันทึกม้วน</button><button id="flip">พลิกกล้อง</button><button id="setbtn" aria-expanded="false" aria-controls="menu">ตั้งค่า</button></div><button id="shut" aria-label="กดชัตเตอร์"></button></div>
 </div></div>
@@ -177,13 +177,22 @@ function plastic(x,w,h){
  m.width=Math.round(w/4);m.height=Math.round(h/4);q.width=sw;q.height=sh;let t=m.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(x.canvas,0,0,m.width,m.height);const u=q.getContext('2d');u.imageSmoothingQuality='high';u.drawImage(m,0,0,sw,sh);t.drawImage(q,0,0,m.width,m.height);
  const big=document.createElement('canvas');big.width=w;big.height=h;const bx=big.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(m,0,0,w,h);const B=bx.getImageData(0,0,w,h).data;big.width=big.height=m.width=q.width=0;
  const at=(X,Y,ch)=>{X=X<0?0:X>w-1.001?w-1.001:X;Y=Y<0?0:Y>h-1.001?h-1.001:Y;const a=X|0,b=Y|0,p=X-a,r=Y-b,k=(b*w+a)*4+ch;return(s[k]*(1-p)+s[k+4]*p)*(1-r)+(s[k+w*4]*(1-p)+s[k+w*4+4]*p)*r};
- for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const dx=X-w/2,dy=y-h/2,r=Math.hypot(dx/w,dy/h)*Math.SQRT2,e=Math.max(0,r-.3)/.7,mix=Math.min(1,1.25*e**1.6),ca=.011*r*r;
+ for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const dx=X-w/2,dy=y-h/2,r=Math.hypot(dx/w,dy/h)*Math.SQRT2,e=Math.max(0,r-.14)/.86,mix=Math.min(1,1.3*e**1.5),ca=.011*r*r;
   if(ca<.0004&&mix<.004){o[i]=s[i];o[i+1]=s[i+1];o[i+2]=s[i+2];o[i+3]=255;continue}
   for(let ch=0;ch<3;ch++){const k=1+ca*(1-ch),v=ch===1?s[i+1]:at(w/2+dx*k,h/2+dy*k,ch);o[i+ch]=v+(B[i+ch]-v)*mix}o[i+3]=255}
  D.data.set(o);x.putImageData(D,0,0)}
+function swirl(x,w,h){
+ const D=x.getImageData(0,0,w,h),s=D.data,o=new Uint8ClampedArray(s.length),cx=w/2,cy=h/2,S=Math.hypot(w,h)/2,K=.07,R0=.5,
+ at=(X,Y,ch)=>{X=X<0?0:X>w-1.001?w-1.001:X;Y=Y<0?0:Y>h-1.001?h-1.001:Y;const a=X|0,b=Y|0,p=X-a,r=Y-b,k=(b*w+a)*4+ch;return(s[k]*(1-p)+s[k+4]*p)*(1-r)+(s[k+w*4]*(1-p)+s[k+w*4+4]*p)*r};
+ for(let y=0,i=0;y<h;y++)for(let X=0;X<w;X++,i+=4){const dx=X-cx,dy=y-cy,rr=Math.hypot(dx,dy),e=Math.max(0,rr/S-R0)/(1-R0),a=e**1.25*K;o[i+3]=255;
+  if(a*rr<.7){o[i]=s[i];o[i+1]=s[i+1];o[i+2]=s[i+2];continue}
+  const n=Math.min(24,Math.ceil(a*rr/1.5)),j=((X*73856093^y*19349663)>>>0)%1000/1000;let R=0,G=0,B=0;
+  for(let k=0;k<n;k++){const t=((k+j)/n-.5)*a,z=1+Math.sin(k*2.1+j*6)*a*.06,cs=Math.cos(t)*z,sn=Math.sin(t)*z,px=cx+dx*cs-dy*sn,py=cy+dx*sn+dy*cs;R+=at(px,py,0);G+=at(px,py,1);B+=at(px,py,2)}
+  o[i]=R/n;o[i+1]=G/n;o[i+2]=B/n}
+ D.data.set(o);x.putImageData(D,0,0)}
 function develop(img,max,f,o,out){
  const iw=img.naturalWidth||img.videoWidth||img.width,ih=img.naturalHeight||img.videoHeight||img.height,k=Math.min(1,max/Math.max(iw,ih)),w=Math.round(iw*k),h=Math.round(ih*k),c=out||document.createElement('canvas');c.width=w;c.height=h;
- const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);if(o.lens===1)plastic(x,w,h);
+ const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);if(o.lens===1)plastic(x,w,h);else if(o.lens===2)swirl(x,w,h);
  const D=x.getImageData(0,0,w,h),p=D.data,L=o.lut||makeLut(f,o.ev,o.str,o.age),sc=(N-1)/255,N3=N*3,NN3=N*N*3;
  for(let i=0;i<p.length;i+=4){const r=p[i]*sc,g=p[i+1]*sc,b=p[i+2]*sc,ri=Math.min(N-2,r|0),gi=Math.min(N-2,g|0),bi=Math.min(N-2,b|0),u=r-ri,v=g-gi,t=b-bi,B=ri*3+gi*N3+bi*NN3;
   for(let j=0;j<3;j++){const q=B+j,a0=L[q]+(L[q+3]-L[q])*u,a1=L[q+N3]+(L[q+N3+3]-L[q+N3])*u,a2=L[q+NN3]+(L[q+NN3+3]-L[q+NN3])*u,a3=L[q+NN3+N3]+(L[q+NN3+N3+3]-L[q+NN3+N3])*u,e=a0+(a1-a0)*v;p[i+j]=e+(a2+(a3-a2)*v-e)*t}}
@@ -239,7 +248,7 @@ function canSvg(f,big){const[,iso,A,B]=META[f.id],ink=B,w=f.n.split(' '),last=w.
  return `<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="0" y="40" width="22" height="84" rx="2" fill="#1a1512"/><rect x="44" y="2" width="36" height="24" rx="3" fill="url(#mt)"/><rect x="14" y="20" width="100" height="14" rx="4" fill="url(#mt)"/><rect x="16" y="33" width="96" height="98" fill="${A}"/><path d="M16 100 C50 84 80 112 112 92 V131 H16Z" fill="${B}"/>${big?`<text x="64" y="62" text-anchor="middle" font-size="${w[0].length>7?16:20}" font-weight="700" fill="${ink}">${w[0]}</text><text x="64" y="84" text-anchor="middle" font-size="${last.length>4?14:19}" font-weight="700" fill="${ink}">${last}</text><text x="64" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" id="exp"></text>`:''}<rect x="16" y="33" width="96" height="98" fill="url(#sh)"/><rect x="14" y="129" width="100" height="14" rx="4" fill="url(#mt)"/></svg>`}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const S={lens:0,ev:0,age:0,str:150,gr:100,hal:100,date:'off',pick:today(),lock:false,flash:false,leak:1,mist:0,exp:0};
-try{const s=JSON.parse(localStorage.filmroom||'null');if(s){const old=!s.v2;film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;if(old&&S.str===100)S.str=150;if(S.str>200)S.str=200;S.lens=s.lens===1?1:0;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
+try{const s=JSON.parse(localStorage.filmroom||'null');if(s){const old=!s.v2;film=F.find(f=>f.id===s.f)||film;for(const k of['ev','str','gr','hal','age'])if(s[k]!=null&&isFinite(s[k]))S[k]=+s[k];S.date=s.date===true?'shot':['shot','pick'].includes(s.date)?s.date:'off';if(/^\d{4}-\d\d-\d\d$/.test(s.pick))S.pick=s.pick;S.lock=!!s.lock;if(old&&S.str===100)S.str=150;if(S.str>200)S.str=200;S.lens=[1,2].includes(s.lens)?s.lens:0;S.flash=!!s.flash;if([0,1,2].includes(s.leak))S.leak=s.leak;if([0,1,2].includes(s.mist))S.mist=s.mist;if([0,1,2,3].includes(s.exp))S.exp=s.exp}}catch{}
 if(![0,5,15,30].includes(S.age))S.age=0;
 function remember(){try{localStorage.filmroom=JSON.stringify({f:film.id,v2:1,...S})}catch{}}
 const size=()=>Math.max(24,roll.frames.length),pc=v=>v+'%',locked=()=>S.lock&&roll.frames.length>0;
